@@ -9,6 +9,8 @@
 |------|------------|
 | `app/src/main/kotlin/org/breezyweather/background/receiver/widget/WidgetBreatheProvider.kt` | `AppWidgetProvider` + Hilt. Читает кэш из БД и перерисовывает виджет. |
 | `app/src/main/kotlin/org/breezyweather/remoteviews/presenters/BreatheWidgetIMP.kt` | Вся вёрстка RemoteViews, выбор размера, градиента, AQI, почасового и дневного рядов. |
+| `app/src/main/kotlin/org/breezyweather/remoteviews/config/BreatheWidgetSettings.kt` | Хранилище настроек виджета (размер шрифта, жирность, стекло). |
+| `app/src/main/kotlin/org/breezyweather/remoteviews/config/BreatheWidgetConfigActivity.kt` | Экран настройки (Compose) при добавлении виджета и по долгому нажатию → «Изменить». |
 | `app/src/main/res/layout/widget_breathe_small.xml` | 2×2 |
 | `app/src/main/res/layout/widget_breathe_medium.xml` | 4×2 |
 | `app/src/main/res/layout/widget_breathe_large.xml` | 4×4 |
@@ -71,6 +73,29 @@ BreatheWidgetIMP.getRemoteViews → RemoteViews по размеру
 `WeatherUpdateJob`, который после обновления вызывает `RefreshHelper`, а тот —
 `BreatheWidgetIMP.updateWidgetView`. Поэтому отдельный `WorkManager`-воркер не нужен
 (меньше будильников и расхода батареи).
+
+## Настройки виджета
+
+Экран настройки открывается при добавлении виджета и повторно — долгое нажатие на
+виджет → «Изменить» (`BreatheWidgetConfigActivity`, `widgetFeatures=reconfigurable`):
+
+- **Размер текста** — 80–140 % (крупная цифра, город, состояние, бейдж AQI).
+- **Жирный шрифт** — более плотный шрифт вместо тонкого.
+- **Матовое стекло** — полупрозрачный «дымчатый» фон вместо небесного градиента.
+
+Настройки общие для всех экземпляров виджета и хранятся в SharedPreferences
+(`breathe_widget_settings`).
+
+Настоящее размытие фона (backdrop blur) недоступно для AppWidget, поэтому стекло
+сделано из полупрозрачного градиента, светлой обводки и внутреннего блика — визуально
+это тот же «frosted glass», что в интерфейсах iOS и Material You.
+
+## Матовое стекло в стандартных виджетах
+
+Для классических виджетов (День, Неделя, Часы, Текст, Несколько городов и т. д.)
+добавлен новый вариант **«Матовое стекло»** в настройке «Цвет фона»:
+`WidgetBackgroundType.GLASS` → `R.drawable.widget_card_glass` (прозрачность
+дополнительно регулируется ползунком «Непрозрачность»).
 
 ## Как менять
 
