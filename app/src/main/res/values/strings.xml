@@ -574,6 +574,15 @@
     <string name="widget_breathe_aqi_with_level">AQI %1$s · %2$s</string>
     <string name="widget_breathe_high_low">H %1$s  L %2$s</string>
     <string name="widget_breathe_no_data">Open Breathe Weather once to add a location</string>
+    <string name="widget_breathe_config_preview">Preview</string>
+    <string name="widget_breathe_config_preview_city">Your city</string>
+    <string name="widget_breathe_config_preview_condition">Clear</string>
+    <string name="widget_breathe_config_preview_aqi">AQI 24 · Excellent</string>
+    <string name="widget_breathe_config_bold">Bold text</string>
+    <string name="widget_breathe_config_bold_summary">Heavier font for the city, temperature and captions</string>
+    <string name="widget_breathe_config_glass">Frosted glass</string>
+    <string name="widget_breathe_config_glass_summary">Matte translucent card instead of the sky gradient</string>
+    <string name="widget_breathe_config_reconfigure_hint">You can change this anytime: long-press the widget and choose Edit.</string>
     <string name="widget_refreshing">Refreshing</string>
     <string name="widget_ellipsis">…</string>
     <string name="widget_label_view_style">View style</string>
@@ -897,6 +906,7 @@
     <string name="settings_color_light">Light</string>
     <string name="settings_color_grey">Grey</string>
     <string name="settings_color_dark">Dark</string>
+    <string name="settings_color_glass">Matte glass</string>
     <string name="settings_invalid_syntax">Invalid syntax</string>
     <!-- Units -->
     <!-- Notifications -->

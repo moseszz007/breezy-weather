@@ -91,6 +91,7 @@ abstract class AbstractRemoteViewsPresenter {
             isLightThemed = when (backgroundType) {
                 WidgetBackgroundType.LIGHT -> true
                 WidgetBackgroundType.DARK -> false
+                WidgetBackgroundType.GLASS -> false
                 WidgetBackgroundType.AUTO -> ThemeManager.isLightTheme(context, dayTime)
                 WidgetBackgroundType.NONE -> isLightWallpaper(context)
             }
@@ -122,6 +123,7 @@ abstract class AbstractRemoteViewsPresenter {
         enum class WidgetBackgroundType(val id: String) {
             LIGHT("light"),
             DARK("dark"),
+            GLASS("glass"),
             AUTO("auto"),
             NONE("none"),
             ;
@@ -203,7 +205,10 @@ abstract class AbstractRemoteViewsPresenter {
             require(color.backgroundType != WidgetColor.WidgetBackgroundType.NONE) {
                 "Trying to get widget background when background type is NONE"
             }
-            return if (color.isLightThemed) R.drawable.widget_card_light else R.drawable.widget_card_dark
+            return when (color.backgroundType) {
+                WidgetColor.WidgetBackgroundType.GLASS -> R.drawable.widget_card_glass
+                else -> if (color.isLightThemed) R.drawable.widget_card_light else R.drawable.widget_card_dark
+            }
         }
 
         fun isWeekIconDaytime(mode: WidgetWeekIconMode?, daytime: Boolean): Boolean {

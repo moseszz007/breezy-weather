@@ -308,6 +308,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".remoteviews.config.BreatheWidgetConfigActivity"
+            android:theme="@style/BreezyWeatherTheme"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- service -->
         <service
             android:name=".background.interfaces.TileService"

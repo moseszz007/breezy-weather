@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Breathe Weather · golden hour: indigo sky → warm amber horizon -->
+<!-- Breathe Weather В· golden hour: indigo sky в†’ warm amber horizon -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
@@ -7,5 +7,5 @@
         android:endColor="#D97706"
         android:startColor="#1E3A8A"
         android:type="linear" />
-    <corners android:radius="24dp" />
+    <corners android:radius="28dp" />
 </shape>

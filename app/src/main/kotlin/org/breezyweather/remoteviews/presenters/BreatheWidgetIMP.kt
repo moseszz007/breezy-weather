@@ -19,6 +19,7 @@ package org.breezyweather.remoteviews.presenters
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
@@ -43,6 +44,8 @@ import org.breezyweather.domain.weather.model.getWeek
 import org.breezyweather.remoteviews.Widgets
 import org.breezyweather.remoteviews.common.WidgetSize
 import org.breezyweather.remoteviews.common.WidgetSizeUtils
+import org.breezyweather.remoteviews.config.BreatheWidgetPreferences
+import org.breezyweather.remoteviews.config.BreatheWidgetSettings
 import org.breezyweather.ui.theme.resource.ResourceHelper
 import org.breezyweather.ui.theme.resource.ResourcesProviderFactory
 import org.breezyweather.unit.formatting.UnitWidth
@@ -163,8 +166,9 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 else -> R.layout.widget_breathe_small
             }
             val views = RemoteViews(context.packageName, layoutId)
+            val preferences = BreatheWidgetSettings.read(context)
 
-            bindHeader(context, views, location, weather)
+            bindHeader(context, views, location, weather, preferences)
 
             when (layoutId) {
                 R.layout.widget_breathe_medium -> {
@@ -197,6 +201,8 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 }
             }
 
+            applyTextPreferences(views, layoutId, preferences)
+
             views.setOnClickPendingIntent(
                 R.id.widget_breathe,
                 getWeatherPendingIntent(context, location, Widgets.BREATHE_PENDING_INTENT_CODE_WEATHER)
@@ -213,6 +219,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             views: RemoteViews,
             location: Location,
             weather: Weather,
+            preferences: BreatheWidgetPreferences,
         ) {
             val provider = ResourcesProviderFactory.newInstance
             val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
@@ -220,7 +227,11 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             views.setInt(
                 R.id.widget_breathe,
                 "setBackgroundResource",
-                resolveBackground(location, weather)
+                if (preferences.glass) {
+                    R.drawable.widget_breathe_bg_glass
+                } else {
+                    resolveBackground(location, weather)
+                }
             )
 
             views.setTextViewText(R.id.widget_breathe_city, location.getPlace(context))
@@ -449,6 +460,54 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 date.getFormattedDate("ha", location, context)
             } else {
                 date.getFormattedDate("H", location, context)
+            }
+        }
+
+        /**
+         * Applies the user text size and bold preference. Sizes here are the base
+         * sizes used in the layouts and are scaled by [BreatheWidgetPreferences.fontScale].
+         */
+        private fun applyTextPreferences(
+            views: RemoteViews,
+            layoutId: Int,
+            preferences: BreatheWidgetPreferences,
+        ) {
+            val baseSizes = when (layoutId) {
+                R.layout.widget_breathe_small -> intArrayOf(50, 13, 13, 10)
+                R.layout.widget_breathe_medium -> intArrayOf(30, 13, 11, 10)
+                else -> intArrayOf(46, 14, 12, 10)
+            }
+            val textIds = intArrayOf(
+                R.id.widget_breathe_temperature,
+                R.id.widget_breathe_city,
+                R.id.widget_breathe_condition,
+                R.id.widget_breathe_aqi_text
+            )
+
+            val scale = preferences.fontScale / 100f
+            if (scale != 1f) {
+                textIds.forEachIndexed { index, viewId ->
+                    views.setTextViewTextSize(
+                        viewId,
+                        TypedValue.COMPLEX_UNIT_SP,
+                        baseSizes[index] * scale
+                    )
+                }
+            }
+
+            if (preferences.bold) {
+                views.setInt(
+                    R.id.widget_breathe_temperature,
+                    "setTextAppearance",
+                    R.style.WidgetBreatheTextBoldTemperature
+                )
+                for (index in 1 until textIds.size) {
+                    views.setInt(
+                        textIds[index],
+                        "setTextAppearance",
+                        R.style.WidgetBreatheTextBold
+                    )
+                }
             }
         }
 

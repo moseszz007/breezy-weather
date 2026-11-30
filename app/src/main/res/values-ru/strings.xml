@@ -170,6 +170,15 @@
     <string name="widget_breathe_aqi_with_level">AQI %1$s · %2$s</string>
     <string name="widget_breathe_high_low">Д %1$s  Н %2$s</string>
     <string name="widget_breathe_no_data">Откройте Breathe Weather и добавьте город</string>
+    <string name="widget_breathe_config_preview">Предпросмотр</string>
+    <string name="widget_breathe_config_preview_city">Ваш город</string>
+    <string name="widget_breathe_config_preview_condition">Ясно</string>
+    <string name="widget_breathe_config_preview_aqi">AQI 24 · Отлично</string>
+    <string name="widget_breathe_config_bold">Жирный шрифт</string>
+    <string name="widget_breathe_config_bold_summary">Более плотный шрифт для города, температуры и подписей</string>
+    <string name="widget_breathe_config_glass">Матовое стекло</string>
+    <string name="widget_breathe_config_glass_summary">Полупрозрачная матовая карточка вместо небесного градиента</string>
+    <string name="widget_breathe_config_reconfigure_hint">Изменить можно в любой момент: удерживайте виджет и выберите «Изменить».</string>
     <string name="widget_refreshing">Обновление</string>
     <string name="widget_ellipsis">…</string>
     <!-- settings -->
@@ -197,6 +206,7 @@
     <string name="settings_color_light">Светлая</string>
     <string name="settings_color_grey">Серая</string>
     <string name="settings_color_dark">Темная</string>
+    <string name="settings_color_glass">Матовое стекло</string>
     <string name="notification_style_native">Системный</string>
     <string name="notification_style_cities">Города</string>
     <string name="widget_style_rectangle">Прямоугольный</string>

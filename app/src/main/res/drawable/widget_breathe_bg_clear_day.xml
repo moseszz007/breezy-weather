@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Breathe Weather · clear sky, day: deep sky blue → soft sky blue -->
+<!-- Breathe Weather В· clear sky, day: deep sky blue в†’ soft sky blue -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
@@ -7,5 +7,5 @@
         android:endColor="#63B3ED"
         android:startColor="#2B7DE9"
         android:type="linear" />
-    <corners android:radius="24dp" />
+    <corners android:radius="28dp" />
 </shape>
