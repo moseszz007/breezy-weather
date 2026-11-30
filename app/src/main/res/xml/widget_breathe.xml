@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Breathe Weather widget · 3 responsive sizes (2×2, 4×2, 4×4).
+    Rendering is driven by WidgetSizeUtils, so the size list below is
+    only used by launchers that support responsive previews.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_breathe_description"
+    android:initialLayout="@layout/widget_breathe_empty"
+    android:minHeight="140dp"
+    android:minResizeHeight="120dp"
+    android:minResizeWidth="120dp"
+    android:minWidth="160dp"
+    android:previewLayout="@layout/widget_breathe_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    tools:ignore="UnusedAttribute" />

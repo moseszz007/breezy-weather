@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until a location with cached weather exists -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_breathe"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_breathe_bg_clear_day"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="18dp"
+    android:theme="@style/BreezyWeatherAndroidSWidget">
+
+    <ImageView
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/weather_clear_day" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="2"
+        android:text="@string/widget_breathe_no_data"
+        android:textColor="#D9FFFFFF"
+        android:textSize="12sp" />
+
+</LinearLayout>

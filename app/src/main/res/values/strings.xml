@@ -566,6 +566,14 @@
     <string name="widget_multi_city">Multi city</string>
     <string name="widget_material_you_forecast">Material You – Forecast</string>
     <string name="widget_material_you_current">Material You – Current</string>
+
+    <!-- Breathe Weather widget -->
+    <string name="widget_breathe">Breathe Weather</string>
+    <string name="widget_breathe_description">Current conditions, air quality and hourly forecast in a soft iOS-style card.</string>
+    <string name="widget_breathe_index">Breathe</string>
+    <string name="widget_breathe_aqi_with_level">AQI %1$s · %2$s</string>
+    <string name="widget_breathe_high_low">H %1$s  L %2$s</string>
+    <string name="widget_breathe_no_data">Open Breathe Weather once to add a location</string>
     <string name="widget_refreshing">Refreshing</string>
     <string name="widget_ellipsis">…</string>
     <string name="widget_label_view_style">View style</string>

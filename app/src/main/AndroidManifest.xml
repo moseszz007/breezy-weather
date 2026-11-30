@@ -382,6 +382,22 @@
         </receiver>
 
         <receiver
+            android:name=".background.receiver.widget.WidgetBreatheProvider"
+            android:label="@string/widget_breathe"
+            android:exported="true">
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_breathe" />
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.appwidget.action.APPWIDGET_OPTIONS_CHANGED" />
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE_OPTIONS" />
+                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".background.receiver.widget.WidgetDayProvider"
             android:label="@string/widget_day"
             android:exported="true">

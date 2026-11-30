@@ -81,6 +81,7 @@ import org.breezyweather.domain.location.model.isDaylight
 import org.breezyweather.domain.settings.CurrentLocationStore
 import org.breezyweather.domain.settings.SettingsManager
 import org.breezyweather.domain.settings.SourceConfigStore
+import org.breezyweather.remoteviews.presenters.BreatheWidgetIMP
 import org.breezyweather.remoteviews.presenters.ClockDayDetailsWidgetIMP
 import org.breezyweather.remoteviews.presenters.ClockDayHorizontalWidgetIMP
 import org.breezyweather.remoteviews.presenters.ClockDayVerticalWidgetIMP
@@ -1110,6 +1111,9 @@ class RefreshHelper @Inject constructor(
         }
         if (MaterialYouCurrentWidgetIMP.isEnabled(context)) {
             MaterialYouCurrentWidgetIMP.updateWidgetView(context, locationList[0])
+        }
+        if (BreatheWidgetIMP.isInUse(context)) {
+            BreatheWidgetIMP.updateWidgetView(context, locationList[0])
         }
         if (MultiCityWidgetIMP.isInUse(context)) {
             MultiCityWidgetIMP.updateWidgetView(context, locationList)

@@ -162,6 +162,14 @@
     <string name="widget_multi_city">Несколько городов</string>
     <string name="widget_material_you_forecast">Material You – Прогноз</string>
     <string name="widget_material_you_current">Material You – Текущая</string>
+
+    <!-- Breathe Weather widget -->
+    <string name="widget_breathe">Breathe Weather</string>
+    <string name="widget_breathe_description">Текущая погода, качество воздуха и почасовой прогноз в мягкой карточке в стиле iOS.</string>
+    <string name="widget_breathe_index">Дыхание</string>
+    <string name="widget_breathe_aqi_with_level">AQI %1$s · %2$s</string>
+    <string name="widget_breathe_high_low">Д %1$s  Н %2$s</string>
+    <string name="widget_breathe_no_data">Откройте Breathe Weather и добавьте город</string>
     <string name="widget_refreshing">Обновление</string>
     <string name="widget_ellipsis">…</string>
     <!-- settings -->

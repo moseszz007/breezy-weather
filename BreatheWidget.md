@@ -1,0 +1,91 @@
+# Breathe Weather widget
+
+Виджет в эстетике Apple Weather / iOS 18 для форка Breathe Weather: погода + качество
+воздуха (Breathe / AQI), влажность и «ощущение свежести».
+
+## Файлы
+
+| Файл | Назначение |
+|------|------------|
+| `app/src/main/kotlin/org/breezyweather/background/receiver/widget/WidgetBreatheProvider.kt` | `AppWidgetProvider` + Hilt. Читает кэш из БД и перерисовывает виджет. |
+| `app/src/main/kotlin/org/breezyweather/remoteviews/presenters/BreatheWidgetIMP.kt` | Вся вёрстка RemoteViews, выбор размера, градиента, AQI, почасового и дневного рядов. |
+| `app/src/main/res/layout/widget_breathe_small.xml` | 2×2 |
+| `app/src/main/res/layout/widget_breathe_medium.xml` | 4×2 |
+| `app/src/main/res/layout/widget_breathe_large.xml` | 4×4 |
+| `app/src/main/res/layout/widget_breathe_empty.xml` | Заглушка «добавьте город» (initialLayout) |
+| `app/src/main/res/layout/widget_breathe_preview.xml` | Превью в пикере виджетов |
+| `app/src/main/res/xml/widget_breathe.xml` | `appwidget-provider`: размеры, `updatePeriodMillis=30 мин`, preview |
+| `app/src/main/res/drawable/widget_breathe_bg_*.xml` | 4 атмосферных градиента |
+| `app/src/main/res/drawable/widget_breathe_panel.xml`, `widget_breathe_pill.xml`, `widget_breathe_dot.xml` | «Стеклянные» плашки, пилюля AQI, точка уровня воздуха |
+
+Регистрация — `AndroidManifest.xml` (`WidgetBreatheProvider`), обновление после каждого
+обновления погоды — `RefreshHelper.updateWidgetIfNecessary`.
+
+## Дизайн-токены
+
+- **Радиусы:** карточка 24dp, стеклянные панели 18dp, пилюля AQI 100dp (pill).
+- **Отступы:** 14dp по краям (12dp по вертикали у 4×2), 8dp между блоками.
+- **Плашки:** `#29FFFFFF` (16 % белого) + обводка `#1FFFFFFF`.
+- **Типографика:** Roboto `sans-serif-thin` для температуры (46sp в 2×2, 30sp в 4×2,
+  46sp в 4×4), `sans-serif-medium` для города/значений, `sans-serif` для подписей;
+  `fontFeatureSettings="tnum"` у всех чисел; мягкая тень `#33000000` (radius 8) у крупных цифр.
+- **Текст:** белый `#FFFFFF`, вторичный `#D9FFFFFF` (85 %), третичный `#B3FFFFFF` (70 %).
+
+## Градиенты (выбираются автоматически)
+
+| Условие | Градиент |
+|---------|----------|
+| Ясно днём | `#2B7DE9 → #63B3ED` |
+| Ясно ночью | `#0F172A → #1E293B` |
+| Облачно / дождь / снег / туман | `#334155 → #64748B` |
+| Закат (за 90 мин до заката, если небо ясное) | `#1E3A8A → #D97706` |
+
+Логика: `BreatheWidgetIMP.resolveBackground`.
+
+## Размеры
+
+Размер определяется по фактическим dp (`WidgetSizeUtils`, Android 12+ поддерживает
+несколько RemoteViews на один виджет):
+
+| Размер | Условие (dp) | Что видно |
+|--------|--------------|-----------|
+| Small | ширина < 220 | город + метка геолокации, температура, иконка, состояние, `H/L`, AQI-пилюля |
+| Medium | ширина ≥ 220 | то же + почасовой ряд на 4 часа (скрывается при высоте < 146dp) |
+| Large | ширина ≥ 340 и высота ≥ 220 | заголовок, 3 стеклянные карточки (Breathe / влажность / ощущается), почасовой ряд на 5 часов, 3 дня (при высоте ≥ 290dp) |
+
+Пороги — константы в начале `BreatheWidgetIMP`.
+
+## Поток данных
+
+```
+лаунчер / updatePeriodMillis (30 мин)
+        ↓
+WidgetBreatheProvider.onUpdate (Hilt, IO-корреляция)
+        ↓ LocationRepository.getFirstLocation + WeatherRepository.getWeatherByLocationId
+кэш в локальной БД (Room/SQLDelight)  ← сюда пишет обычный RefreshService/WorkManager
+        ↓
+BreatheWidgetIMP.getRemoteViews → RemoteViews по размеру
+```
+
+Сеть виджет не трогает: он только рендерит кэш. Свежесть данных обеспечивает штатный
+`WeatherUpdateJob`, который после обновления вызывает `RefreshHelper`, а тот —
+`BreatheWidgetIMP.updateWidgetView`. Поэтому отдельный `WorkManager`-воркер не нужен
+(меньше будильников и расхода батареи).
+
+## Как менять
+
+- Палитра/градиенты — `res/drawable/widget_breathe_bg_*.xml`.
+- Пороги размеров, количество часов/дней — константы в `BreatheWidgetIMP`.
+- Тексты — `values/strings.xml` (`widget_breathe*`), переводы — `values-ru/strings.xml`.
+- Название приложения форка — `app/src/res_fork/values/strings.xml` (`brand_name`).
+
+## Сборка
+
+Нужен Android SDK 37 и JDK 17+ (проект: `minSdk 24`, `compileSdk 37`).
+
+```powershell
+.\gradlew.bat :app:assembleBasicDebug
+```
+
+После установки: долгое нажатие на рабочем столе → Виджеты → **Breathe Weather**.
+Перед добавлением виджета откройте приложение хотя бы раз, чтобы в кэше появилась погода.
