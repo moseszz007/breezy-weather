@@ -13,6 +13,12 @@ $ErrorActionPreference = 'Stop'
 $branch = 'main'
 $stamp  = Get-Date -Format 'yyyyMMdd-HHmm'
 
+# Чтобы русские сообщения не превращались в кракозябры в консоли Windows
+try {
+    & chcp 65001 | Out-Null
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+} catch { }
+
 Set-Location -Path $PSScriptRoot
 
 function Invoke-Git {
@@ -48,6 +54,7 @@ $ahead  = (git rev-list --count "upstream/$branch..$branch")
 Write-Host "Новых коммитов в оригинале: $behind; ваших коммитов: $ahead"
 
 if ($behind -eq 0) {
+    git branch -D $backup | Out-Null
     Write-Host "Обновлений нет, всё актуально." -ForegroundColor Green
     exit 0
 }
