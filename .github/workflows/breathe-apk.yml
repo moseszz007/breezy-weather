@@ -1,0 +1,100 @@
+name: Build APK (Breathe Weather)
+
+# Собирает debug APK форка и кладёт его в rolling-release `apk-latest`.
+# Запускается на push в main и вручную (Actions → Build APK → Run workflow).
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "data/**"
+      - "domain/**"
+      - "maps-utils/**"
+      - "ui-weather-view/**"
+      - "weather-unit/**"
+      - "buildSrc/**"
+      - "gradle/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - ".github/workflows/breathe-apk.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Debug APK подписывается автоматически сгенерированным ключом.
+      # Кэшируем его, чтобы обновления ставились поверх старой версии.
+      - name: Cache debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleBasicDebug --stacktrace
+
+      - name: Collect APK
+        run: |
+          set -e
+          mkdir -p out
+          apk="$(find app/build/outputs/apk/basic/debug -name '*universal*.apk' | head -n 1)"
+          if [ -z "$apk" ]; then
+            apk="$(find app/build/outputs/apk/basic/debug -name '*.apk' | head -n 1)"
+          fi
+          if [ -z "$apk" ]; then
+            ls -R app/build/outputs/apk || true
+            exit 1
+          fi
+          cp "$apk" out/BreatheWeather-debug.apk
+          ls -l out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BreatheWeather-debug-apk
+          path: out/BreatheWeather-debug.apk
+          if-no-files-found: error
+
+      - name: Publish rolling release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Breathe Weather · debug APK
+          prerelease: true
+          make_latest: "false"
+          body: |
+            Автоматическая сборка форка Breathe Weather.
+
+            - commit: `${{ github.sha }}`
+            - собрано: ${{ github.run_id }}, попытка ${{ github.run_attempt }}
+            - APK подписан debug-ключом GitHub Actions: только для тестов, не для публикации в сторах.
+
+            Если установка поверх старой версии падает с ошибкой подписи — удалите приложение и поставьте заново.
+          files: out/BreatheWeather-debug.apk
