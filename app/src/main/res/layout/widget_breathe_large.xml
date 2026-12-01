@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Breathe Weather В· Large widget (4Г—4)
+    Breathe Weather Р’В· Large widget (4Р“вЂ”4)
     Header, Breathe / humidity / feels-like glass cards, hourly strip and a 3-day glance.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_breathe_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="6dp"
+    android:orientation="vertical"
+    android:padding="4dp"
     android:theme="@style/BreezyWeatherAndroidSWidget">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
     <ImageView
         android:id="@+id/widget_breathe_backdrop"
@@ -86,7 +93,7 @@
                 android:shadowRadius="8"
                 android:textColor="#FFFFFFFF"
                 android:textSize="46sp"
-                tools:text="22В°" />
+                tools:text="22Р’В°" />
 
             <TextView
                 android:id="@+id/widget_breathe_condition"
@@ -125,7 +132,7 @@
                 android:maxLines="1"
                 android:textColor="#B3FFFFFF"
                 android:textSize="11sp"
-                tools:text="H 22В°  L 14В°" />
+                tools:text="H 22Р’В°  L 14Р’В°" />
 
             <LinearLayout
                 android:id="@+id/widget_breathe_aqi_container"
@@ -157,7 +164,7 @@
                     android:maxLines="1"
                     android:textColor="#FFFFFFFF"
                     android:textSize="10sp"
-                    tools:text="AQI 24 В· Excellent" />
+                    tools:text="AQI 24 Р’В· Excellent" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -309,7 +316,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="15sp"
-                tools:text="21В°" />
+                tools:text="21Р’В°" />
 
             <FrameLayout
                 android:layout_width="match_parent"
@@ -367,7 +374,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="22В°" />
+                tools:text="22Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -407,7 +414,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="23В°" />
+                tools:text="23Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -447,7 +454,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="21В°" />
+                tools:text="21Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -487,7 +494,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="20В°" />
+                tools:text="20Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -527,7 +534,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="19В°" />
+                tools:text="19Р’В°" />
         </LinearLayout>
     </LinearLayout>
 
@@ -576,7 +583,7 @@
                 android:maxLines="1"
                 android:textColor="#D9FFFFFF"
                 android:textSize="10sp"
-                tools:text="22В°/14В°" />
+                tools:text="22Р’В°/14Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -616,7 +623,7 @@
                 android:maxLines="1"
                 android:textColor="#D9FFFFFF"
                 android:textSize="10sp"
-                tools:text="21В°/13В°" />
+                tools:text="21Р’В°/13Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -656,10 +663,30 @@
                 android:maxLines="1"
                 android:textColor="#D9FFFFFF"
                 android:textSize="10sp"
-                tools:text="23В°/15В°" />
+                tools:text="23Р’В°/15Р’В°" />
         </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>
 
-</FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_breathe_caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:text="@string/widget_breathe"
+        android:textColor="#D9FFFFFF"
+        android:textSize="11sp" />
+
+</LinearLayout>

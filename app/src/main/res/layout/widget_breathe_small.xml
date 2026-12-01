@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Breathe Weather В· Small widget (2Г—2)
+    Breathe Weather Р’В· Small widget (2Р“вЂ”2)
     Apple Weather inspired: city, huge light temperature, weather glyph,
     "H / L" range and a compact Breathe (AQI) badge.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_breathe_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="6dp"
+    android:orientation="vertical"
+    android:padding="4dp"
     android:theme="@style/BreezyWeatherAndroidSWidget">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
     <ImageView
         android:id="@+id/widget_breathe_backdrop"
@@ -25,7 +32,7 @@
         android:layout_height="match_parent"
         android:background="@drawable/widget_breathe_bg_clear_day"
         android:orientation="vertical"
-        android:padding="15dp">
+        android:padding="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -87,8 +94,8 @@
             android:shadowDy="1"
             android:shadowRadius="8"
             android:textColor="#FFFFFFFF"
-            android:textSize="50sp"
-            tools:text="22В°" />
+            android:textSize="44sp"
+            tools:text="22Р’В°" />
 
         <ImageView
             android:id="@+id/widget_breathe_weather_icon"
@@ -133,7 +140,7 @@
             android:maxLines="1"
             android:textColor="#B3FFFFFF"
             android:textSize="11sp"
-            tools:text="H 22В°  L 14В°" />
+            tools:text="H 22Р’В°  L 14Р’В°" />
 
         <LinearLayout
             android:id="@+id/widget_breathe_aqi_container"
@@ -164,10 +171,30 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="AQI 24 В· Excellent" />
+                tools:text="AQI 24 Р’В· Excellent" />
         </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>
 
-</FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_breathe_caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:text="@string/widget_breathe"
+        android:textColor="#D9FFFFFF"
+        android:textSize="11sp" />
+
+</LinearLayout>

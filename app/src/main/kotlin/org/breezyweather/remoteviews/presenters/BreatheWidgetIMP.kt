@@ -215,7 +215,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             applyTextPreferences(views, layoutId, preferences)
 
             views.setOnClickPendingIntent(
-                R.id.widget_breathe,
+                R.id.widget_breathe_root,
                 getWeatherPendingIntent(context, location, Widgets.BREATHE_PENDING_INTENT_CODE_WEATHER)
             )
             return views
@@ -569,7 +569,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             preferences: BreatheWidgetPreferences,
         ) {
             val baseSizes = when (layoutId) {
-                R.layout.widget_breathe_small -> intArrayOf(50, 13, 13, 10)
+                R.layout.widget_breathe_small -> intArrayOf(44, 13, 13, 10)
                 R.layout.widget_breathe_medium -> intArrayOf(30, 13, 11, 10)
                 else -> intArrayOf(46, 14, 12, 10)
             }
