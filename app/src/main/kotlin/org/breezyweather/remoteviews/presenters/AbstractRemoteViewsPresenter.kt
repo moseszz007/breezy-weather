@@ -26,6 +26,7 @@ import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
 import android.provider.AlarmClock
 import android.provider.CalendarContract
+import android.widget.RemoteViews
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
