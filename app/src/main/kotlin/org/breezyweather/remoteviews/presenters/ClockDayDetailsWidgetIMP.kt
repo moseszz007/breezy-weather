@@ -154,7 +154,7 @@ object ClockDayDetailsWidgetIMP : AbstractRemoteViewsPresenter() {
         views.setTextViewText(
             R.id.widget_clock_day_alternate_calendar,
             if (CalendarHelper.getAlternateCalendarSetting(context) != null && !hideAlternateCalendar) {
-                " – " + Date().getFormattedMediumDayAndMonthInAdditionalCalendar(location, context)
+                " вЂ“ " + Date().getFormattedMediumDayAndMonthInAdditionalCalendar(location, context)
             } else {
                 ""
             }
@@ -246,8 +246,7 @@ object ClockDayDetailsWidgetIMP : AbstractRemoteViewsPresenter() {
             }
         }
         if (color.showCard) {
-            views.setImageViewResource(R.id.widget_clock_day_card, getCardBackgroundId(color))
-            views.setInt(R.id.widget_clock_day_card, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
+            applyCardBackground(context, views, R.id.widget_clock_day_card, color, cardAlpha)
         }
         when (clockFont) {
             "normal" -> {

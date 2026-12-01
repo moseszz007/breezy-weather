@@ -46,6 +46,7 @@ import org.breezyweather.domain.weather.model.getName
 import org.breezyweather.domain.weather.model.getTrendTemperature
 import org.breezyweather.domain.weather.model.getWeek
 import org.breezyweather.remoteviews.Widgets
+import org.breezyweather.remoteviews.common.WallpaperGlass
 import org.breezyweather.remoteviews.common.WidgetSize
 import org.breezyweather.remoteviews.common.WidgetSizeUtils
 import org.breezyweather.remoteviews.config.BreatheWidgetPreferences
@@ -178,7 +179,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             val views = RemoteViews(context.packageName, layoutId)
             val preferences = BreatheWidgetSettings.read(context)
 
-            bindHeader(context, views, location, weather, preferences)
+            bindHeader(context, views, location, weather, preferences, widthDp, heightDp)
 
             when (layoutId) {
                 R.layout.widget_breathe_medium -> {
@@ -221,6 +222,60 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
         }
 
         /**
+         * Frosted glass: the wallpaper is blurred by [WallpaperGlass] and drawn by the
+         * backdrop ImageView behind the translucent card. If the system does not allow
+         * reading the wallpaper, the translucent glass drawable is used instead.
+         */
+        private fun bindCardBackground(
+            context: Context,
+            views: RemoteViews,
+            location: Location,
+            weather: Weather,
+            preferences: BreatheWidgetPreferences,
+            widthDp: Float,
+            heightDp: Float,
+        ) {
+            if (!preferences.glass) {
+                views.setViewVisibility(R.id.widget_breathe_backdrop, View.GONE)
+                views.setInt(
+                    R.id.widget_breathe,
+                    "setBackgroundResource",
+                    resolveBackground(location, weather)
+                )
+                return
+            }
+
+            val blurred = WallpaperGlass.getBlurredWallpaper(
+                context = context,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                cornerRadiusDp = 28f,
+                blurStrength = preferences.blur
+            )
+            if (blurred != null) {
+                views.setImageViewBitmap(R.id.widget_breathe_backdrop, blurred)
+                views.setViewVisibility(R.id.widget_breathe_backdrop, View.VISIBLE)
+                views.setInt(
+                    R.id.widget_breathe_backdrop,
+                    "setImageAlpha",
+                    (preferences.glassOpacity / 100.0 * 255).toInt()
+                )
+                views.setInt(
+                    R.id.widget_breathe,
+                    "setBackgroundResource",
+                    R.drawable.widget_breathe_bg_transparent
+                )
+            } else {
+                views.setViewVisibility(R.id.widget_breathe_backdrop, View.GONE)
+                views.setInt(
+                    R.id.widget_breathe,
+                    "setBackgroundResource",
+                    R.drawable.widget_breathe_bg_glass
+                )
+            }
+        }
+
+        /**
          * City, current temperature, condition, weather glyph and Breathe badge.
          * These views exist in the three sizes with identical ids.
          */
@@ -230,19 +285,13 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             location: Location,
             weather: Weather,
             preferences: BreatheWidgetPreferences,
+            widthDp: Float,
+            heightDp: Float,
         ) {
             val provider = ResourcesProviderFactory.newInstance
             val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
 
-            views.setInt(
-                R.id.widget_breathe,
-                "setBackgroundResource",
-                if (preferences.glass) {
-                    R.drawable.widget_breathe_bg_glass
-                } else {
-                    resolveBackground(location, weather)
-                }
-            )
+            bindCardBackground(context, views, location, weather, preferences, widthDp, heightDp)
 
             views.setTextViewText(
                 R.id.widget_breathe_city,

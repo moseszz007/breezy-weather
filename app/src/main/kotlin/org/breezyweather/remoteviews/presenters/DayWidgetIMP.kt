@@ -111,8 +111,7 @@ object DayWidgetIMP : AbstractRemoteViewsPresenter() {
             pollenIndexSource
         )
         if (color.showCard) {
-            views.setImageViewResource(R.id.widget_day_card, getCardBackgroundId(color))
-            views.setInt(R.id.widget_day_card, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
+            applyCardBackground(context, views, R.id.widget_day_card, color, cardAlpha)
         }
         location?.let { setOnClickPendingIntent(context, views, it, viewStyle, subtitleData) }
         return views

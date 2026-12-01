@@ -202,8 +202,7 @@ object WeekWidgetIMP : AbstractRemoteViewsPresenter() {
 
         // set card visibility.
         if (color.showCard) {
-            views.setImageViewResource(R.id.widget_week_card, getCardBackgroundId(color))
-            views.setInt(R.id.widget_week_card, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
+            applyCardBackground(context, views, R.id.widget_week_card, color, cardAlpha)
         }
 
         // set intent.

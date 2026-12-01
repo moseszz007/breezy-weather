@@ -291,8 +291,7 @@ object HourlyTrendWidgetIMP : AbstractRemoteViewsPresenter() {
         drawableView.draw(canvas)
         views.setImageViewBitmap(R.id.widget_remote_drawable, cache)
         views.setViewVisibility(R.id.widget_remote_progress, View.GONE)
-        views.setImageViewResource(R.id.widget_remote_card, getCardBackgroundId(color))
-        views.setInt(R.id.widget_remote_card, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
+        applyCardBackground(context, views, R.id.widget_remote_card, color, cardAlpha)
         setOnClickPendingIntent(context, views, location)
         return views
     }

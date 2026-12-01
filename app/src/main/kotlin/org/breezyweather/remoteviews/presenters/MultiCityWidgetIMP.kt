@@ -187,8 +187,7 @@ object MultiCityWidgetIMP : AbstractRemoteViewsPresenter() {
             }
         }
         if (color.showCard) {
-            views.setImageViewResource(R.id.widget_multi_city_horizontal_card, getCardBackgroundId(color))
-            views.setInt(R.id.widget_multi_city_horizontal_card, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
+            applyCardBackground(context, views, R.id.widget_multi_city_horizontal_card, color, cardAlpha)
         }
         return views
     }

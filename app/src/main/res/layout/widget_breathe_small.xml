@@ -1,18 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Breathe Weather · Small widget (2×2)
+    Breathe Weather В· Small widget (2Г—2)
     Apple Weather inspired: city, huge light temperature, weather glyph,
     "H / L" range and a compact Breathe (AQI) badge.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/widget_breathe"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_breathe_bg_clear_day"
-    android:orientation="vertical"
-    android:padding="15dp"
+    android:padding="6dp"
     android:theme="@style/BreezyWeatherAndroidSWidget">
+
+    <ImageView
+        android:id="@+id/widget_breathe_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_breathe"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_breathe_bg_clear_day"
+        android:orientation="vertical"
+        android:padding="15dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -75,7 +88,7 @@
             android:shadowRadius="8"
             android:textColor="#FFFFFFFF"
             android:textSize="50sp"
-            tools:text="22°" />
+            tools:text="22В°" />
 
         <ImageView
             android:id="@+id/widget_breathe_weather_icon"
@@ -120,7 +133,7 @@
             android:maxLines="1"
             android:textColor="#B3FFFFFF"
             android:textSize="11sp"
-            tools:text="H 22°  L 14°" />
+            tools:text="H 22В°  L 14В°" />
 
         <LinearLayout
             android:id="@+id/widget_breathe_aqi_container"
@@ -151,8 +164,10 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="AQI 24 · Excellent" />
+                tools:text="AQI 24 В· Excellent" />
         </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>
+
+</FrameLayout>

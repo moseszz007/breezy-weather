@@ -177,7 +177,9 @@
     <string name="widget_breathe_config_bold">Жирный шрифт</string>
     <string name="widget_breathe_config_bold_summary">Более плотный шрифт для города, температуры и подписей</string>
     <string name="widget_breathe_config_glass">Матовое стекло</string>
-    <string name="widget_breathe_config_glass_summary">Полупрозрачная матовая карточка вместо небесного градиента</string>
+    <string name="widget_breathe_config_glass_summary">Размытые обои с матовым тонированием вместо небесного градиента</string>
+    <string name="widget_breathe_config_blur">Сила размытия</string>
+    <string name="widget_breathe_config_opacity">Плотность стекла</string>
     <string name="widget_breathe_config_reconfigure_hint">Изменить можно в любой момент: удерживайте виджет и выберите «Изменить».</string>
     <string name="widget_refreshing">Обновление</string>
     <string name="widget_ellipsis">…</string>

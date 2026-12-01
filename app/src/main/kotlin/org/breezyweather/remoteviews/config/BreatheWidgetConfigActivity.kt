@@ -142,6 +142,12 @@ private fun BreatheWidgetConfigScreen(
     var fontScale by remember { mutableFloatStateOf(initial.fontScale.toFloat()) }
     var bold by remember { mutableStateOf(initial.bold) }
     var glass by remember { mutableStateOf(initial.glass) }
+    var blur by remember { mutableFloatStateOf(initial.blur.toFloat()) }
+    var glassOpacity by remember { mutableFloatStateOf(initial.glassOpacity.toFloat()) }
+    val blurRange = BreatheWidgetPreferences.MIN_BLUR.toFloat()..BreatheWidgetPreferences.MAX_BLUR.toFloat()
+    val minOpacity = BreatheWidgetPreferences.MIN_GLASS_OPACITY.toFloat()
+    val maxOpacity = BreatheWidgetPreferences.MAX_GLASS_OPACITY.toFloat()
+    val glassOpacityRange = minOpacity..maxOpacity
 
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
@@ -164,7 +170,8 @@ private fun BreatheWidgetConfigScreen(
             WidgetMockPreview(
                 scale = fontScale / 100f,
                 bold = bold,
-                glass = glass
+                glass = glass,
+                opacity = glassOpacity
             )
             Column(modifier = Modifier.fillMaxWidth()) {
                 val minScale = BreatheWidgetPreferences.MIN_FONT_SCALE.toFloat()
@@ -203,6 +210,20 @@ private fun BreatheWidgetConfigScreen(
                 checked = glass,
                 onCheckedChange = { glass = it }
             )
+            GlassSlider(
+                title = stringResource(R.string.widget_breathe_config_blur),
+                value = blur,
+                valueRange = blurRange,
+                steps = 9,
+                suffix = "%"
+            ) { blur = it }
+            GlassSlider(
+                title = stringResource(R.string.widget_breathe_config_opacity),
+                value = glassOpacity,
+                valueRange = glassOpacityRange,
+                steps = 7,
+                suffix = "%"
+            ) { glassOpacity = it }
             Text(
                 text = stringResource(R.string.widget_breathe_config_reconfigure_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -221,7 +242,9 @@ private fun BreatheWidgetConfigScreen(
                             BreatheWidgetPreferences(
                                 fontScale = fontScale.roundToInt(),
                                 bold = bold,
-                                glass = glass
+                                glass = glass,
+                                blur = blur.roundToInt(),
+                                glassOpacity = glassOpacity.roundToInt()
                             )
                         )
                     },
@@ -258,13 +281,47 @@ private fun OptionRow(
 }
 
 @Composable
+private fun GlassSlider(
+    title: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    suffix: String,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = "${value.roundToInt()}$suffix",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            steps = steps
+        )
+    }
+}
+
+@Composable
 private fun WidgetMockPreview(
     scale: Float,
     bold: Boolean,
     glass: Boolean,
+    opacity: Float = BreatheWidgetPreferences.DEFAULT_GLASS_OPACITY.toFloat(),
 ) {
     val background = if (glass) {
-        Brush.verticalGradient(listOf(Color(0x591E293B), Color(0x331E293B)))
+        val startAlpha = (opacity / 100f * 0x99).toInt().coerceIn(0, 255)
+        val endAlpha = (opacity / 100f * 0x59).toInt().coerceIn(0, 255)
+        Brush.verticalGradient(listOf(Color(15, 23, 42, startAlpha), Color(30, 41, 59, endAlpha)))
     } else {
         Brush.verticalGradient(listOf(Color(0xFF2B7DE9), Color(0xFF63B3ED)))
     }

@@ -54,6 +54,8 @@ import org.breezyweather.domain.weather.model.getName
 import org.breezyweather.domain.weather.model.getShortDescription
 import org.breezyweather.domain.weather.model.getSummary
 import org.breezyweather.domain.weather.model.pollensWithConcentration
+import org.breezyweather.remoteviews.common.WallpaperGlass
+import org.breezyweather.remoteviews.config.BreatheWidgetSettings
 import org.breezyweather.ui.theme.ThemeManager
 import org.breezyweather.unit.formatting.UnitWidth
 import org.breezyweather.unit.formatting.format
@@ -209,6 +211,38 @@ abstract class AbstractRemoteViewsPresenter {
                 WidgetColor.WidgetBackgroundType.GLASS -> R.drawable.widget_card_glass
                 else -> if (color.isLightThemed) R.drawable.widget_card_light else R.drawable.widget_card_dark
             }
+        }
+
+        /**
+         * Applies the card background of a classic widget.
+         * For the glass style the wallpaper is blurred by [WallpaperGlass] and used as the
+         * card image (real frosted glass), with the drawable as a fallback when the wallpaper
+         * cannot be read. Opacity comes from the existing “Непрозрачность” slider.
+         */
+        fun applyCardBackground(
+            context: Context,
+            views: RemoteViews,
+            cardViewId: Int,
+            color: WidgetColor,
+            cardAlpha: Int,
+        ) {
+            if (color.backgroundType == WidgetColor.WidgetBackgroundType.GLASS) {
+                val bitmap = WallpaperGlass.getBlurredWallpaper(
+                    context = context,
+                    widthDp = 220f,
+                    heightDp = 160f,
+                    cornerRadiusDp = 16f,
+                    blurStrength = BreatheWidgetSettings.read(context).blur
+                )
+                if (bitmap != null) {
+                    views.setImageViewBitmap(cardViewId, bitmap)
+                } else {
+                    views.setImageViewResource(cardViewId, R.drawable.widget_card_glass)
+                }
+            } else {
+                views.setImageViewResource(cardViewId, getCardBackgroundId(color))
+            }
+            views.setInt(cardViewId, "setImageAlpha", (cardAlpha / 100.0 * 255).toInt())
         }
 
         fun isWeekIconDaytime(mode: WidgetWeekIconMode?, daytime: Boolean): Boolean {

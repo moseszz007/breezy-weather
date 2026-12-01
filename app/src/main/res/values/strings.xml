@@ -581,7 +581,9 @@
     <string name="widget_breathe_config_bold">Bold text</string>
     <string name="widget_breathe_config_bold_summary">Heavier font for the city, temperature and captions</string>
     <string name="widget_breathe_config_glass">Frosted glass</string>
-    <string name="widget_breathe_config_glass_summary">Matte translucent card instead of the sky gradient</string>
+    <string name="widget_breathe_config_glass_summary">Blurred wallpaper with a matte tint instead of the sky gradient</string>
+    <string name="widget_breathe_config_blur">Blur strength</string>
+    <string name="widget_breathe_config_opacity">Glass density</string>
     <string name="widget_breathe_config_reconfigure_hint">You can change this anytime: long-press the widget and choose Edit.</string>
     <string name="widget_refreshing">Refreshing</string>
     <string name="widget_ellipsis">…</string>
