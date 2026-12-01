@@ -1,18 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Frosted / matte glass background (smoked glass over the wallpaper).
-    Real backdrop blur is not available to app widgets, so the glass look is
-    built from a translucent gradient, a soft inner highlight and a light border.
+    Frosted / matte glass background of the Breathe widget (smoked glass over the wallpaper).
+    Same trick as widget_card_glass: translucent gradient + sheen + light border,
+    because AppWidgets cannot blur the backdrop.
 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:endColor="#331E293B"
-        android:startColor="#591E293B"
-        android:type="linear" />
-    <corners android:radius="28dp" />
-    <stroke
-        android:width="1dp"
-        android:color="#33FFFFFF" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#331E293B"
+                android:startColor="#591E293B"
+                android:type="linear" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#26FFFFFF"
+                android:type="linear" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <stroke
+                android:width="1dp"
+                android:color="#40FFFFFF" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+
+</layer-list>

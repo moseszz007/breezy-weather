@@ -1,24 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Frosted / matte glass card for the classic widgets.
-    Real backdrop blur is not available to app widgets, so the glass look is
-    approximated with a translucent smoked gradient, a soft inner highlight and
-    a light border. Works on any wallpaper because the text stays light.
+    Real backdrop blur is not available to app widgets, so the glass look is built from
+    three layers: a smoked translucent gradient, a soft light sheen on top and a light border.
+    Text stays light, so it reads on any wallpaper.
 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle"
-    android:visible="true">
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <gradient
-        android:angle="270"
-        android:endColor="#260B1220"
-        android:startColor="#4D0B1220"
-        android:type="linear" />
+    <item>
+        <shape
+            android:shape="rectangle"
+            android:visible="true">
+            <gradient
+                android:angle="270"
+                android:endColor="#330B1220"
+                android:startColor="#590B1220"
+                android:type="linear" />
+            <corners android:radius="@dimen/material3_widget_corner_radius" />
+        </shape>
+    </item>
 
-    <corners android:radius="@dimen/material3_widget_corner_radius" />
+    <item>
+        <shape
+            android:shape="rectangle"
+            android:visible="true">
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#26FFFFFF"
+                android:type="linear" />
+            <corners android:radius="@dimen/material3_widget_corner_radius" />
+        </shape>
+    </item>
 
-    <stroke
-        android:width="1dp"
-        android:color="#33FFFFFF" />
+    <item>
+        <shape
+            android:shape="rectangle"
+            android:visible="true">
+            <stroke
+                android:width="1dp"
+                android:color="#40FFFFFF" />
+            <corners android:radius="@dimen/material3_widget_corner_radius" />
+        </shape>
+    </item>
 
-</shape>
+</layer-list>

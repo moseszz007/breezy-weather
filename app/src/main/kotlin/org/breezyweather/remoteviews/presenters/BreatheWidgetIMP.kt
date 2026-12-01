@@ -19,6 +19,10 @@ package org.breezyweather.remoteviews.presenters
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Typeface
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -131,7 +135,13 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 ComponentName(context, WidgetBreatheProvider::class.java)
             ).forEach { widgetId ->
                 val views = WidgetSizeUtils.initializeRemoteViews(appWidgetManager, widgetId) { widgetSize ->
-                    getRemoteViews(context, location, widgetSize)
+                    try {
+                        getRemoteViews(context, location, widgetSize)
+                    } catch (e: Exception) {
+                        // Never let the launcher show “Can’t load widget”
+                        e.printStackTrace()
+                        RemoteViews(context.packageName, R.layout.widget_breathe_empty)
+                    }
                 }
                 appWidgetManager.updateAppWidget(widgetId, views)
             }
@@ -176,7 +186,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                         R.id.widget_breathe_hourly_container,
                         if (heightDp >= MEDIUM_MIN_HEIGHT_DP) View.VISIBLE else View.GONE
                     )
-                    bindHourly(context, views, location, weather, MEDIUM_HOURS)
+                    bindHourly(context, views, location, weather, MEDIUM_HOURS, preferences.bold)
                 }
                 R.layout.widget_breathe_large -> {
                     val showMetrics = heightDp >= LARGE_METRICS_MIN_HEIGHT_DP
@@ -189,9 +199,9 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                         R.id.widget_breathe_daily_container,
                         if (showDaily) View.VISIBLE else View.GONE
                     )
-                    if (showMetrics) bindMetrics(context, views, weather)
-                    bindHourly(context, views, location, weather, LARGE_HOURS)
-                    if (showDaily) bindDaily(context, views, location, weather)
+                    if (showMetrics) bindMetrics(context, views, weather, preferences.bold)
+                    bindHourly(context, views, location, weather, LARGE_HOURS, preferences.bold)
+                    if (showDaily) bindDaily(context, views, location, weather, preferences.bold)
                 }
                 else -> {
                     views.setViewVisibility(
@@ -234,7 +244,10 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 }
             )
 
-            views.setTextViewText(R.id.widget_breathe_city, location.getPlace(context))
+            views.setTextViewText(
+                R.id.widget_breathe_city,
+                styled(location.getPlace(context), preferences.bold)
+            )
             views.setViewVisibility(
                 R.id.widget_breathe_location,
                 if (location.isCurrentPosition) View.VISIBLE else View.GONE
@@ -242,12 +255,15 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
 
             views.setTextViewText(
                 R.id.widget_breathe_temperature,
-                weather.current?.temperature?.temperature?.formatMeasure(
-                    context,
-                    temperatureUnit,
-                    valueWidth = UnitWidth.NARROW,
-                    unitWidth = UnitWidth.NARROW
-                ) ?: context.getString(R.string.null_data_text)
+                styled(
+                    weather.current?.temperature?.temperature?.formatMeasure(
+                        context,
+                        temperatureUnit,
+                        valueWidth = UnitWidth.NARROW,
+                        unitWidth = UnitWidth.NARROW
+                    ) ?: context.getString(R.string.null_data_text),
+                    preferences.bold
+                )
             )
 
             val weatherCode = weather.current?.weatherCode ?: weather.today?.day?.weatherCode
@@ -270,18 +286,26 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
 
             views.setTextViewText(
                 R.id.widget_breathe_condition,
-                weather.current?.weatherText ?: weather.today?.day?.weatherText.orEmpty()
+                styled(
+                    weather.current?.weatherText ?: weather.today?.day?.weatherText.orEmpty(),
+                    preferences.bold
+                )
             )
 
             views.setTextViewText(
                 R.id.widget_breathe_trend,
-                buildHighLowText(context, weather, temperatureUnit).orEmpty()
+                styled(buildHighLowText(context, weather, temperatureUnit).orEmpty(), preferences.bold)
             )
 
-            bindBreatheBadge(context, views, weather)
+            bindBreatheBadge(context, views, weather, preferences.bold)
         }
 
-        private fun bindBreatheBadge(context: Context, views: RemoteViews, weather: Weather) {
+        private fun bindBreatheBadge(
+            context: Context,
+            views: RemoteViews,
+            weather: Weather,
+            bold: Boolean,
+        ) {
             val airQuality = weather.current?.airQuality?.takeIf { it.isIndexValid }
             val aqi = airQuality?.getIndex()
             if (airQuality == null || aqi == null) {
@@ -292,15 +316,23 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             views.setInt(R.id.widget_breathe_aqi_dot, "setColorFilter", airQuality.getColor(context))
             views.setTextViewText(
                 R.id.widget_breathe_aqi_text,
-                context.getString(
-                    R.string.widget_breathe_aqi_with_level,
-                    aqi.toString(),
-                    airQuality.getName(context).orEmpty()
+                styled(
+                    context.getString(
+                        R.string.widget_breathe_aqi_with_level,
+                        aqi.toString(),
+                        airQuality.getName(context).orEmpty()
+                    ),
+                    bold
                 )
             )
         }
 
-        private fun bindMetrics(context: Context, views: RemoteViews, weather: Weather) {
+        private fun bindMetrics(
+            context: Context,
+            views: RemoteViews,
+            weather: Weather,
+            bold: Boolean,
+        ) {
             val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
 
             val airQuality = weather.current?.airQuality?.takeIf { it.isIndexValid }
@@ -311,10 +343,13 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                     "setColorFilter",
                     airQuality.getColor(context)
                 )
-                views.setTextViewText(R.id.widget_breathe_metric_aqi_value, aqi.toString())
+                views.setTextViewText(
+                    R.id.widget_breathe_metric_aqi_value,
+                    styled(aqi.toString(), bold)
+                )
                 views.setTextViewText(
                     R.id.widget_breathe_metric_aqi_name,
-                    airQuality.getName(context).orEmpty()
+                    styled(airQuality.getName(context).orEmpty(), bold)
                 )
             } else {
                 views.setTextViewText(
@@ -326,18 +361,24 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
 
             views.setTextViewText(
                 R.id.widget_breathe_metric_humidity_value,
-                weather.current?.relativeHumidity?.formatPercent(context, UnitWidth.NARROW)
-                    ?: context.getString(R.string.null_data_text)
+                styled(
+                    weather.current?.relativeHumidity?.formatPercent(context, UnitWidth.NARROW)
+                        ?: context.getString(R.string.null_data_text),
+                    bold
+                )
             )
 
             views.setTextViewText(
                 R.id.widget_breathe_metric_feels_value,
-                weather.current?.temperature?.feelsLikeTemperature?.formatMeasure(
-                    context,
-                    temperatureUnit,
-                    valueWidth = UnitWidth.NARROW,
-                    unitWidth = UnitWidth.NARROW
-                ) ?: context.getString(R.string.null_data_text)
+                styled(
+                    weather.current?.temperature?.feelsLikeTemperature?.formatMeasure(
+                        context,
+                        temperatureUnit,
+                        valueWidth = UnitWidth.NARROW,
+                        unitWidth = UnitWidth.NARROW
+                    ) ?: context.getString(R.string.null_data_text),
+                    bold
+                )
             )
         }
 
@@ -347,6 +388,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             location: Location,
             weather: Weather,
             hourCount: Int,
+            bold: Boolean,
         ) {
             val provider = ResourcesProviderFactory.newInstance
             val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
@@ -363,15 +405,18 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setViewVisibility(tempId, View.GONE)
                     continue
                 }
-                views.setTextViewText(timeId, hourLabel(context, location, hour.date))
+                views.setTextViewText(timeId, styled(hourLabel(context, location, hour.date), bold))
                 views.setTextViewText(
                     tempId,
-                    hour.temperature?.temperature?.formatMeasure(
-                        context,
-                        temperatureUnit,
-                        valueWidth = UnitWidth.NARROW,
-                        unitWidth = UnitWidth.NARROW
-                    ) ?: context.getString(R.string.null_data_text)
+                    styled(
+                        hour.temperature?.temperature?.formatMeasure(
+                            context,
+                            temperatureUnit,
+                            valueWidth = UnitWidth.NARROW,
+                            unitWidth = UnitWidth.NARROW
+                        ) ?: context.getString(R.string.null_data_text),
+                        bold
+                    )
                 )
                 val code = hour.weatherCode
                 if (code != null) {
@@ -396,6 +441,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             views: RemoteViews,
             location: Location,
             weather: Weather,
+            bold: Boolean,
         ) {
             val provider = ResourcesProviderFactory.newInstance
             val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
@@ -412,10 +458,10 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setViewVisibility(trendId, View.GONE)
                     continue
                 }
-                views.setTextViewText(labelId, day.getWeek(location, context))
+                views.setTextViewText(labelId, styled(day.getWeek(location, context), bold))
                 views.setTextViewText(
                     trendId,
-                    day.getTrendTemperature(context, temperatureUnit).orEmpty()
+                    styled(day.getTrendTemperature(context, temperatureUnit).orEmpty(), bold)
                 )
                 val code = day.day?.weatherCode
                 if (code != null) {
@@ -464,8 +510,9 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
         }
 
         /**
-         * Applies the user text size and bold preference. Sizes here are the base
-         * sizes used in the layouts and are scaled by [BreatheWidgetPreferences.fontScale].
+         * Applies the user text size preference. Sizes here are the base sizes used in
+         * the layouts and are scaled by [BreatheWidgetPreferences.fontScale].
+         * Bold text is applied per text with [styled], see the note there.
          */
         private fun applyTextPreferences(
             views: RemoteViews,
@@ -494,20 +541,18 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                     )
                 }
             }
+        }
 
-            if (preferences.bold) {
-                views.setInt(
-                    R.id.widget_breathe_temperature,
-                    "setTextAppearance",
-                    R.style.WidgetBreatheTextBoldTemperature
-                )
-                for (index in 1 until textIds.size) {
-                    views.setInt(
-                        textIds[index],
-                        "setTextAppearance",
-                        R.style.WidgetBreatheTextBold
-                    )
-                }
+        /**
+         * RemoteViews cannot call `TextView#setTextAppearance` (and most other setters):
+         * only methods annotated with @RemotableViewMethod are allowed, otherwise the
+         * launcher throws ActionException and shows “Can’t load widget”.
+         * A StyleSpan survives the RemoteViews parcel, so bold is applied this way.
+         */
+        private fun styled(text: CharSequence, bold: Boolean): CharSequence {
+            if (!bold || text.isEmpty()) return text
+            return SpannableString(text).apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
 

@@ -316,13 +316,4 @@
         <item name="android:fontFamily">@font/robotoflex_family</item>
         <item name="android:textSize">50sp</item>
     </style>
-
-    <!-- Breathe Weather widget: bolder text, applied from RemoteViews via setTextAppearance -->
-    <style name="WidgetBreatheTextBold">
-        <item name="android:fontFamily">sans-serif-medium</item>
-    </style>
-    <style name="WidgetBreatheTextBoldTemperature">
-        <item name="android:fontFamily">sans-serif-light</item>
-        <item name="android:textStyle">bold</item>
-    </style>
 </resources>
