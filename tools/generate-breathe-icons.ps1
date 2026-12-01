@@ -81,4 +81,10 @@ foreach ($density in $densities.Keys) {
     New-BreatheIcon $size $false (Join-Path $dir "ic_launcher.png")
     New-BreatheIcon $size $true (Join-Path $dir "ic_launcher_round.png")
 }
+
+# Logo used on the "About" screen (R.drawable.ic_launcher_round)
+$aboutDir = Join-Path $resDir "drawable-xxhdpi"
+if (-not (Test-Path $aboutDir)) { New-Item -ItemType Directory -Path $aboutDir | Out-Null }
+New-BreatheIcon 512 $true (Join-Path $aboutDir "ic_launcher_round.png")
+
 Write-Output "Done."
