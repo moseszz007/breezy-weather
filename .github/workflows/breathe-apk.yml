@@ -1,7 +1,10 @@
-name: Build APK (Breathe Weather)
+name: Build release APK (Breathe Weather)
 
-# Собирает debug APK форка и кладёт его в rolling-release `apk-latest`.
-# Запускается на push в main и вручную (Actions → Build APK → Run workflow).
+# Собирает подписанный release APK (R8 + shrinkResources) и кладёт его в rolling-release `apk-latest`.
+# Запускается на push в main и вручную (Actions → Build release APK → Run workflow).
+#
+# Подпись: secrets BREATHE_KEYSTORE_BASE64 / BREATHE_KEYSTORE_PASSWORD / BREATHE_KEY_ALIAS / BREATHE_KEY_PASSWORD.
+# Этот же ключ нужно использовать для всех будущих версий, иначе обновление «поверх» не установится.
 
 on:
   workflow_dispatch:
@@ -30,9 +33,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     steps:
       - name: Checkout
@@ -49,52 +52,84 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Debug APK подписывается автоматически сгенерированным ключом.
-      # Кэшируем его, чтобы обновления ставились поверх старой версии.
-      - name: Cache debug keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BREATHE_KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          ls -l "$RUNNER_TEMP/release.keystore"
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleBasicDebug --stacktrace
+      - name: Build release APK
+        run: ./gradlew :app:assembleBasicRelease --stacktrace
 
-      - name: Collect APK
+      - name: Sign APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.BREATHE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BREATHE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BREATHE_KEY_PASSWORD }}
         run: |
           set -e
           mkdir -p out
-          apk="$(find app/build/outputs/apk/basic/debug -name '*universal*.apk' | head -n 1)"
-          if [ -z "$apk" ]; then
-            apk="$(find app/build/outputs/apk/basic/debug -name '*.apk' | head -n 1)"
+          unsigned="$(find app/build/outputs/apk/basic/release -name '*universal*unsigned*.apk' | head -n 1)"
+          if [ -z "$unsigned" ]; then
+            unsigned="$(find app/build/outputs/apk/basic/release -name '*.apk' | head -n 1)"
           fi
-          if [ -z "$apk" ]; then
-            ls -R app/build/outputs/apk || true
-            exit 1
-          fi
-          cp "$apk" out/BreatheWeather-debug.apk
+          echo "unsigned=$unsigned"
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          echo "build_tools=$build_tools"
+
+          "$build_tools/zipalign" -c -v 4 "$unsigned" > /dev/null
+
+          "$build_tools/apksigner" sign \
+            --ks "$RUNNER_TEMP/release.keystore" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out out/BreatheWeather-release.apk \
+            "$unsigned"
+
+          "$build_tools/apksigner" verify --print-certs -v out/BreatheWeather-release.apk
+
+          version="$(jq -r '.elements[0].versionName' app/build/outputs/apk/basic/release/output-metadata.json)"
+          sha256="$(sha256sum out/BreatheWeather-release.apk | awk '{ print $1 }')"
+          fingerprint="$("$build_tools/apksigner" verify --print-certs out/BreatheWeather-release.apk | grep -i 'SHA-256' | head -n 1 | sed 's/.*: //')"
+          echo "APK_VERSION=$version" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$sha256" >> "$GITHUB_ENV"
+          echo "APK_FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
           ls -l out
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BreatheWeather-debug-apk
-          path: out/BreatheWeather-debug.apk
+          name: BreatheWeather-release-apk
+          path: out/BreatheWeather-release.apk
           if-no-files-found: error
+
+      - name: Remove outdated debug asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset apk-latest BreatheWeather-debug.apk --yes || true
 
       - name: Publish rolling release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: Breathe Weather · debug APK
+          name: Breathe Weather · release
           prerelease: true
           make_latest: "false"
           body: |
-            Автоматическая сборка форка Breathe Weather.
+            Подписанный **release** APK Breathe Weather.
 
+            - версия: `${{ env.APK_VERSION }}`
             - commit: `${{ github.sha }}`
-            - собрано: ${{ github.run_id }}, попытка ${{ github.run_attempt }}
-            - APK подписан debug-ключом GitHub Actions: только для тестов, не для публикации в сторах.
+            - APK SHA-256: `${{ env.APK_SHA256 }}`
+            - сертификат подписи (SHA-256): `${{ env.APK_FINGERPRINT }}`
 
-            Если установка поверх старой версии падает с ошибкой подписи — удалите приложение и поставьте заново.
-          files: out/BreatheWeather-debug.apk
+            Установка: скачайте `BreatheWeather-release.apk` и откройте на телефоне.
+            Если ранее было установлено официальное Breezy Weather или debug-сборка с другим
+            пакетом — они не конфликтуют; если стоит другая сборка с тем же пакетом
+            `org.breezyweather` и другой подписью, её нужно удалить перед установкой.
+
+            Подпись стабильная: следующие релизы ставятся поверх без удаления приложения.
+          files: out/BreatheWeather-release.apk
