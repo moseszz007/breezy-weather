@@ -346,7 +346,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
                 styled(buildHighLowText(context, weather, temperatureUnit).orEmpty(), preferences.bold)
             )
 
-            bindBreatheBadge(context, views, weather, preferences.bold)
+            bindBreatheBadge(context, views, weather, preferences.bold, widthDp < MEDIUM_MIN_WIDTH_DP)
         }
 
         private fun bindBreatheBadge(
@@ -354,6 +354,7 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             views: RemoteViews,
             weather: Weather,
             bold: Boolean,
+            compact: Boolean,
         ) {
             val airQuality = weather.current?.airQuality?.takeIf { it.isIndexValid }
             val aqi = airQuality?.getIndex()
@@ -363,17 +364,18 @@ class BreatheWidgetIMP : AbstractRemoteViewsPresenter() {
             }
             views.setViewVisibility(R.id.widget_breathe_aqi_container, View.VISIBLE)
             views.setInt(R.id.widget_breathe_aqi_dot, "setColorFilter", airQuality.getColor(context))
-            views.setTextViewText(
-                R.id.widget_breathe_aqi_text,
-                styled(
-                    context.getString(
-                        R.string.widget_breathe_aqi_with_level,
-                        aqi.toString(),
-                        airQuality.getName(context).orEmpty()
-                    ),
-                    bold
+            // On the small tile there is no room for the level name next to the min/max range,
+            // so only the index is shown there; the coloured dot still conveys the level.
+            val aqiText = if (compact) {
+                context.getString(R.string.widget_breathe_aqi, aqi.toString())
+            } else {
+                context.getString(
+                    R.string.widget_breathe_aqi_with_level,
+                    aqi.toString(),
+                    airQuality.getName(context).orEmpty()
                 )
-            )
+            }
+            views.setTextViewText(R.id.widget_breathe_aqi_text, styled(aqiText, bold))
         }
 
         private fun bindMetrics(

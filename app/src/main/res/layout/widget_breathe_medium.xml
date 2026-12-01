@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Breathe Weather Р’В· Medium widget (4Р“вЂ”2)
+    Breathe Weather Р вЂ™Р’В· Medium widget (4Р вЂњРІР‚вЂќ2)
     Left: city, current temperature, Breathe (AQI) badge.
     Right: weather glyph, condition, "H / L" range.
     Bottom: translucent hourly strip.
@@ -98,7 +98,7 @@
                 android:shadowRadius="8"
                 android:textColor="#FFFFFFFF"
                 android:textSize="30sp"
-                tools:text="22Р’В°" />
+                tools:text="22Р вЂ™Р’В°" />
 
             <LinearLayout
                 android:id="@+id/widget_breathe_aqi_container"
@@ -130,7 +130,7 @@
                     android:maxLines="1"
                     android:textColor="#FFFFFFFF"
                     android:textSize="10sp"
-                    tools:text="AQI 24 Р’В· Excellent" />
+                    tools:text="AQI 24 Р вЂ™Р’В· Excellent" />
             </LinearLayout>
         </LinearLayout>
 
@@ -172,7 +172,7 @@
                 android:maxLines="1"
                 android:textColor="#B3FFFFFF"
                 android:textSize="10sp"
-                tools:text="H 22Р’В°  L 14Р’В°" />
+                tools:text="H 22Р вЂ™Р’В°  L 14Р вЂ™Р’В°" />
         </LinearLayout>
     </LinearLayout>
 
@@ -229,7 +229,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="22Р’В°" />
+                tools:text="22Р вЂ™Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -269,7 +269,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="23Р’В°" />
+                tools:text="23Р вЂ™Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -309,7 +309,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="21Р’В°" />
+                tools:text="21Р вЂ™Р’В°" />
         </LinearLayout>
 
         <LinearLayout
@@ -349,7 +349,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="20Р’В°" />
+                tools:text="20Р вЂ™Р’В°" />
         </LinearLayout>
     </LinearLayout>
 
@@ -371,7 +371,7 @@
         android:shadowDx="0"
         android:shadowDy="1"
         android:shadowRadius="6"
-        android:text="@string/widget_breathe"
+        android:text="@string/widget_breathe_caption"
         android:textColor="#D9FFFFFF"
         android:textSize="11sp" />
 

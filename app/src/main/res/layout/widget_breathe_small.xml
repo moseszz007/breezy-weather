@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Breathe Weather Р’В· Small widget (2Р“вЂ”2)
+    Breathe Weather Р вЂ™Р’В· Small widget (2Р вЂњРІР‚вЂќ2)
     Apple Weather inspired: city, huge light temperature, weather glyph,
     "H / L" range and a compact Breathe (AQI) badge.
 -->
@@ -95,7 +95,7 @@
             android:shadowRadius="8"
             android:textColor="#FFFFFFFF"
             android:textSize="44sp"
-            tools:text="22Р’В°" />
+            tools:text="22Р вЂ™Р’В°" />
 
         <ImageView
             android:id="@+id/widget_breathe_weather_icon"
@@ -139,13 +139,14 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="#B3FFFFFF"
-            android:textSize="11sp"
-            tools:text="H 22Р’В°  L 14Р’В°" />
+            android:textSize="10sp"
+            tools:text="H 22Р вЂ™Р’В°  L 14Р вЂ™Р’В°" />
 
         <LinearLayout
             android:id="@+id/widget_breathe_aqi_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:background="@drawable/widget_breathe_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -171,7 +172,7 @@
                 android:maxLines="1"
                 android:textColor="#FFFFFFFF"
                 android:textSize="10sp"
-                tools:text="AQI 24 Р’В· Excellent" />
+                tools:text="AQI 24 Р вЂ™Р’В· Excellent" />
         </LinearLayout>
     </LinearLayout>
 
@@ -193,7 +194,7 @@
         android:shadowDx="0"
         android:shadowDy="1"
         android:shadowRadius="6"
-        android:text="@string/widget_breathe"
+        android:text="@string/widget_breathe_caption"
         android:textColor="#D9FFFFFF"
         android:textSize="11sp" />
 

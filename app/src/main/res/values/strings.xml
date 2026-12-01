@@ -572,6 +572,8 @@
     <string name="widget_breathe_description">Current conditions, air quality and hourly forecast in a soft iOS-style card.</string>
     <string name="widget_breathe_index">Breathe</string>
     <string name="widget_breathe_aqi_with_level">AQI %1$s · %2$s</string>
+    <string name="widget_breathe_aqi">AQI %1$s</string>
+    <string name="widget_breathe_caption">Weather</string>
     <string name="widget_breathe_high_low">H %1$s  L %2$s</string>
     <string name="widget_breathe_no_data">Open Breathe Weather once to add a location</string>
     <string name="widget_breathe_config_preview">Preview</string>
