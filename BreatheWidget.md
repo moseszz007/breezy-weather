@@ -104,13 +104,27 @@ BreatheWidgetIMP.getRemoteViews → RemoteViews по размеру
 - Тексты — `values/strings.xml` (`widget_breathe*`), переводы — `values-ru/strings.xml`.
 - Название приложения форка — `app/src/res_fork/values/strings.xml` (`brand_name`).
 
-## Сборка
+## Сборка и релизы
 
 Нужен Android SDK 37 и JDK 17+ (проект: `minSdk 24`, `compileSdk 37`).
+
+Локально (debug, без подписи релизным ключом):
 
 ```powershell
 .\gradlew.bat :app:assembleBasicDebug
 ```
+
+Релизы собирает GitHub Actions (`.github/workflows/breathe-apk.yml`) на push в `main`:
+`assembleBasicRelease` (R8 + shrinkResources) → подпись `apksigner` → публикация
+`BreatheWeather-release.apk` в rolling-release `apk-latest`.
+
+- Страница релиза: https://github.com/moseszz007/breezy-weather/releases/tag/apk-latest
+- Ключ подписи хранится в secrets репозитория: `BREATHE_KEYSTORE_BASE64`,
+  `BREATHE_KEYSTORE_PASSWORD`, `BREATHE_KEY_ALIAS`, `BREATHE_KEY_PASSWORD`.
+- Локальная копия ключа: `breathe-release.keystore` (вне репозитория), alias `breathe`.
+  Без него нельзя выпустить обновление, которое установится поверх.
+- Иконка: `app/src/res_fork` (adaptive + monochrome + PNG для API 24–25),
+  пересоздать: `powershell -ExecutionPolicy Bypass -File tools\generate-breathe-icons.ps1`.
 
 После установки: долгое нажатие на рабочем столе → Виджеты → **Breathe Weather**.
 Перед добавлением виджета откройте приложение хотя бы раз, чтобы в кэше появилась погода.
