@@ -61,6 +61,7 @@ class TextWidgetConfigActivity : AbstractWidgetConfigActivity() {
 
     override fun initView() {
         super.initView()
+        mBlurContainer?.visibility = View.GONE
         mTextColorContainer?.visibility = View.VISIBLE
         mTextSizeContainer?.visibility = View.VISIBLE
         mAlignEndContainer?.visibility = View.VISIBLE

@@ -83,6 +83,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
     protected var mViewTypeContainer: RelativeLayout? = null
     protected var mCardStyleContainer: RelativeLayout? = null
     protected var mCardAlphaContainer: RelativeLayout? = null
+    protected var mBlurContainer: RelativeLayout? = null
     protected var mHideSubtitleContainer: RelativeLayout? = null
     protected var mHideSubtitleTitle: TextView? = null
     protected var mSubtitleDataContainer: RelativeLayout? = null
@@ -104,6 +105,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
     protected var cardStyles: Array<String> = emptyArray()
     protected var cardStyleValues: Array<String> = emptyArray()
     protected var cardAlpha = 0
+    protected var blurStrength = BreatheWidgetPreferences.DEFAULT_BLUR
     protected var hideSubtitle = false
     protected var subtitleDataValueNow: String? = null
     protected var subtitleData: Array<String> = emptyArray()
@@ -274,6 +276,7 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
         textColors = res.getStringArray(R.array.widget_text_colors)
         textColorValues = res.getStringArray(R.array.widget_text_color_values)
         textSize = 100
+        blurStrength = BreatheWidgetSettings.read(this).blur
         clockFontValueNow = "light"
         clockFonts = res.getStringArray(R.array.widget_clock_fonts)
         clockFontValues = res.getStringArray(R.array.widget_clock_font_values)
@@ -358,6 +361,32 @@ abstract class AbstractWidgetConfigActivity : BreezyActivity() {
             addOnChangeListener { _, value, _ ->
                 if (cardAlpha != value.roundToInt()) {
                     cardAlpha = value.roundToInt()
+                    updateHostView()
+                }
+            }
+        }
+
+        mBlurContainer = findViewById<RelativeLayout>(R.id.activity_widget_config_blurContainer)
+        findViewById<Slider>(R.id.activity_widget_config_blurSlider).apply {
+            valueFrom = BreatheWidgetPreferences.MIN_BLUR.toFloat()
+            stepSize = 10f
+            valueTo = BreatheWidgetPreferences.MAX_BLUR.toFloat()
+            // Slider requires a value that matches valueFrom + n * stepSize
+            value = ((blurStrength.toDouble() / 10.0).roundToInt() * 10.0).toFloat()
+                .coerceIn(valueFrom, valueTo)
+            setLabelFormatter { value: Float ->
+                value.toDouble().percent.formatPercent(context, UnitWidth.NARROW)
+            }
+            addOnChangeListener { _, value, _ ->
+                val newBlur = value.roundToInt()
+                if (blurStrength != newBlur) {
+                    blurStrength = newBlur
+                    // The blur is shared by all widgets, so it is persisted immediately
+                    BreatheWidgetSettings.write(
+                        this@AbstractWidgetConfigActivity,
+                        BreatheWidgetSettings.read(this@AbstractWidgetConfigActivity)
+                            .copy(blur = newBlur)
+                    )
                     updateHostView()
                 }
             }
