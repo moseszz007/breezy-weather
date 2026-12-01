@@ -23,9 +23,9 @@ configure<ApplicationExtension> {
     namespace = "org.breezyweather"
 
     defaultConfig {
-        applicationId = "org.breezyweather"
+        applicationId = "com.breatheweather"
         versionCode = 60203
-        versionName = "6.2.3" + if (Config.isBreezy) "" else "-breathe"
+        versionName = "6.2.3" + if (Config.isBreezy) "" else "-breathe.${getCommitCount()}"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")

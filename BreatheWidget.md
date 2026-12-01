@@ -119,6 +119,9 @@ BreatheWidgetIMP.getRemoteViews → RemoteViews по размеру
 `BreatheWeather-release.apk` в rolling-release `apk-latest`.
 
 - Страница релиза: https://github.com/moseszz007/breezy-weather/releases/tag/apk-latest
+- applicationId форка: `com.breatheweather` (без слова «breezy»), иначе приложение
+  считает себя неофициальной сборкой Breezy Weather и показывает блокирующий диалог
+  о лицензии (`BreezyWeather.isImpersonatingBreezyWeather`).
 - Ключ подписи хранится в secrets репозитория: `BREATHE_KEYSTORE_BASE64`,
   `BREATHE_KEYSTORE_PASSWORD`, `BREATHE_KEY_ALIAS`, `BREATHE_KEY_PASSWORD`.
 - Локальная копия ключа: `breathe-release.keystore` (вне репозитория), alias `breathe`.

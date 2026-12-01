@@ -122,14 +122,18 @@ jobs:
             Подписанный **release** APK Breathe Weather.
 
             - версия: `${{ env.APK_VERSION }}`
+            - package: `com.breatheweather`
             - commit: `${{ github.sha }}`
             - APK SHA-256: `${{ env.APK_SHA256 }}`
             - сертификат подписи (SHA-256): `${{ env.APK_FINGERPRINT }}`
 
             Установка: скачайте `BreatheWeather-release.apk` и откройте на телефоне.
-            Если ранее было установлено официальное Breezy Weather или debug-сборка с другим
-            пакетом — они не конфликтуют; если стоит другая сборка с тем же пакетом
-            `org.breezyweather` и другой подписью, её нужно удалить перед установкой.
+
+            Пакет `com.breatheweather` не содержит «breezy», поэтому приложение больше не
+            считается неофициальной сборкой Breezy Weather и не показывает диалог о лицензии.
+            Оно ставится параллельно с официальным Breezy Weather и со старой сборкой
+            `org.breezyweather` — старые версии можно удалить вручную, настройки между ними
+            не переносятся.
 
             Подпись стабильная: следующие релизы ставятся поверх без удаления приложения.
           files: out/BreatheWeather-release.apk
